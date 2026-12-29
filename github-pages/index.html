@@ -3,303 +3,405 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OHC-for-camry · 凯美瑞开源 HiCar 车机端</title>
+<title>OHC-for-camry · 凯美瑞专属开源 HiCar 车机端</title>
 <style>
   :root{
-    --bg:#F1F3F5;
-    --card:#FFFFFF;
+    --bg:#f8fafc;
+    --surface:#ffffff;
+    --surface-2:#f1f5f9;
     --primary:#0A59F7;
     --primary-dark:#0842C4;
+    --primary-ink:#0636a3;
     --primary-soft:#EEF3FF;
-    --text:#182431;
-    --text-2:#5A6B7B;
-    --line:#E3E8EE;
-    --radius:12px;
-    --shadow:0 2px 8px rgba(10,89,247,.08), 0 1px 2px rgba(0,0,0,.04);
-    --font:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    --primary-border:#D3E2FF;
+    --text:#14213a;
+    --muted:#64748b;
+    --faint:#94a3b8;
+    --line:#e2e8f0;
+    --radius-lg:20px;
+    --radius:16px;
+    --radius-sm:12px;
+    --shadow-card:0 8px 24px rgba(15,23,42,.05);
+    --shadow-hover:0 12px 28px rgba(15,23,42,.08);
+    --shell:1200px;
+    --gutter:32px;
+    --ease:.18s ease-out;
+    --font:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,"SF Pro Display",sans-serif;
   }
   *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
   body{
     font-family:var(--font);
     background:var(--bg);
     color:var(--text);
-    line-height:1.6;
+    font-size:16px;line-height:1.7;
     -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    min-height:100vh;display:flex;flex-direction:column;
   }
+  main{flex:1 0 auto;}
   a{text-decoration:none;color:inherit;}
 
   .ico-svg{
     width:20px;height:20px;
     stroke:currentColor;fill:none;
-    stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+    stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
     flex-shrink:0;
   }
   .ico-svg.sm{width:16px;height:16px;}
 
-  /* ---------- 导航栏 ---------- */
-  .navbar{
-    position:sticky;top:0;z-index:100;
-    height:56px;
-    background:var(--primary);
-    color:#fff;
-    display:flex;align-items:center;
-    padding:0 24px;
-    box-shadow:0 2px 12px rgba(10,89,247,.25);
-  }
-  .navbar .brand{
-    display:flex;align-items:center;gap:10px;
-    font-size:17px;font-weight:600;letter-spacing:.3px;
-  }
-  .navbar .logo{
-    width:28px;height:28px;border-radius:8px;
-    background:rgba(255,255,255,.18);
-    display:grid;place-items:center;
-    font-size:13px;font-weight:700;letter-spacing:.5px;
-  }
-  .navbar nav{
-    margin-left:40px;
-    display:flex;gap:28px;font-size:14px;
-  }
-  .navbar nav a{
-    opacity:.85;padding:6px 0;position:relative;transition:.2s;
-  }
-  .navbar nav a:hover{opacity:1;}
-  .navbar nav a.active{opacity:1;font-weight:600;}
-  .navbar nav a.active::after{
-    content:"";position:absolute;left:0;right:0;bottom:-2px;
-    height:2px;background:#fff;border-radius:2px;
-  }
-  .navbar .spacer{flex:1;}
+  .shell{width:min(calc(100% - var(--gutter) * 2), var(--shell));margin-inline:auto;}
 
-  /* ---------- 容器 ---------- */
-  .container{max-width:960px;margin:0 auto;padding:0 24px;}
-  .page{display:none;padding:40px 0 80px;}
+  /* ---------- 顶栏 ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{min-height:72px;display:flex;align-items:center;gap:32px;}
+  .brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;letter-spacing:.1px;}
+  .brand .logo{
+    width:36px;height:36px;border-radius:10px;
+    background:var(--primary);color:#fff;
+    display:grid;place-items:center;
+    font-size:12px;font-weight:800;letter-spacing:.4px;
+    box-shadow:0 4px 12px rgba(10,89,247,.25);
+  }
+  .topbar nav{display:flex;gap:28px;font-size:15px;font-weight:500;}
+  .topbar nav a{color:var(--muted);padding:8px 0;position:relative;transition:color var(--ease);}
+  .topbar nav a:hover{color:var(--text);}
+  .topbar nav a.active{color:var(--primary);font-weight:600;}
+  .topbar nav a.active::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;
+    height:2px;border-radius:2px;background:var(--primary);
+  }
+  .top-actions{margin-left:auto;display:flex;align-items:center;gap:12px;}
+  .gh-link{
+    display:inline-flex;align-items:center;gap:7px;
+    height:38px;padding:0 14px;border-radius:10px;
+    border:1px solid var(--line);background:var(--surface);
+    font-size:14px;font-weight:600;transition:var(--ease);
+  }
+  .gh-link:hover{border-color:var(--primary-border);color:var(--primary);background:var(--primary-soft);}
+
+  /* ---------- 页面切换 ---------- */
+  .page{display:none;}
   .page.show{display:block;}
 
   /* ---------- Hero ---------- */
+  .hero-section{position:relative;overflow:clip;isolation:isolate;padding:88px 0 72px;}
+  .hero-section::before{
+    content:"";position:absolute;z-index:-1;pointer-events:none;
+    width:760px;height:760px;border-radius:50%;
+    top:-160px;right:-100px;
+    background:rgba(10,89,247,.045);
+    box-shadow:0 0 0 110px rgba(10,89,247,.02);
+  }
   .hero{
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    box-shadow:var(--shadow);
-    padding:32px;
-    display:flex;gap:28px;align-items:flex-start;
+    display:grid;
+    grid-template-columns:minmax(0,1.1fr) minmax(360px,.9fr);
+    gap:clamp(40px,4vw,64px);
+    align-items:center;
   }
-  .hero .app-icon{
-    width:96px;height:96px;border-radius:22px;
-    background:var(--primary-soft);
-    border:1.5px solid var(--primary);
-    display:flex;flex-direction:column;
-    align-items:center;justify-content:center;
-    color:var(--primary);
-    flex-shrink:0;
-    line-height:1;
+  .hero-copy{min-width:0;}
+  .hero h1{
+    font-size:clamp(36px,4vw,56px);
+    font-weight:800;line-height:1.15;letter-spacing:-.025em;
   }
-  .hero .app-icon .ohc-mark{
-    font-size:30px;font-weight:800;letter-spacing:.8px;
+  .hero .tagline{
+    margin-top:10px;
+    font-size:clamp(18px,2vw,22px);font-weight:600;color:var(--text);
   }
-  .hero .app-icon .ohc-sub{
-    font-size:9.5px;font-weight:600;letter-spacing:.4px;
-    margin-top:4px;opacity:.85;
+  .hero .desc{
+    margin-top:16px;max-width:54ch;
+    font-size:16px;color:var(--muted);line-height:1.8;
   }
-  .hero h1{font-size:24px;font-weight:700;letter-spacing:.3px;}
-  .hero .sub{color:var(--text-2);font-size:14px;margin-top:4px;}
-  .hero .meta{
-    display:flex;gap:16px;font-size:13px;color:var(--text-2);
-    margin-top:12px;flex-wrap:wrap;
+  .hero-facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;list-style:none;}
+  .hero-facts li{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:13px;font-weight:600;color:var(--primary-ink);
+    background:var(--primary-soft);border:1px solid var(--primary-border);
+    padding:5px 12px;border-radius:999px;
   }
-  .hero .meta b{color:var(--text);font-weight:600;}
+  .hero-facts .ico-svg{width:14px;height:14px;stroke-width:2;}
 
-  /* 三个按钮同一行 */
-  .hero-actions{margin-top:18px;}
-  .btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .hero-actions{margin-top:28px;}
+  .btn-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
   .btn{
-    height:40px;padding:0 20px;border-radius:20px;
-    font-size:14px;font-weight:600;
-    display:inline-flex;align-items:center;gap:7px;
-    transition:.2s;cursor:pointer;border:none;
+    height:46px;padding:0 22px;border-radius:var(--radius-sm);
+    font-size:15px;font-weight:600;
+    display:inline-flex;align-items:center;gap:8px;
+    transition:var(--ease);cursor:pointer;border:none;
   }
-  .btn-primary{background:var(--primary);color:#fff;}
-  .btn-primary:hover{background:var(--primary-dark);}
+  .btn-primary{
+    background:var(--primary);color:#fff;
+    box-shadow:0 6px 16px rgba(10,89,247,.25);
+  }
+  .btn-primary:hover{background:var(--primary-dark);transform:translateY(-1px);}
   .btn-ghost{
-    background:transparent;color:var(--primary);
-    border:1px solid #B9D0FF;
+    background:var(--surface);color:var(--primary);
+    border:1px solid var(--primary-border);
   }
   .btn-ghost:hover{background:var(--primary-soft);border-color:var(--primary);}
 
-  /* ---------- 区块 ---------- */
-  .section{margin-top:36px;}
-  .section-title{
-    font-size:18px;font-weight:600;
-    display:flex;align-items:center;gap:10px;
-    margin-bottom:16px;
-  }
-  .section-title::before{
-    content:"";width:4px;height:18px;border-radius:2px;
-    background:var(--primary);
-  }
-  .desc-text{font-size:14px;color:var(--text);line-height:1.8;}
-
-  /* ---------- 当前版本更新内容 ---------- */
-  .update-box{
-    background:var(--card);
+  /* 版本面板 */
+  .download-panel{
+    background:var(--surface);
     border:1px solid var(--line);
-    border-radius:var(--radius);
-    box-shadow:var(--shadow);
-    padding:22px 24px;
+    border-radius:var(--radius-lg);
+    box-shadow:0 24px 60px -28px rgba(15,23,42,.25), var(--shadow-card);
+    padding:28px;
   }
-  .update-head{
-    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
-    margin-bottom:12px;
-  }
-  .update-ver{font-size:16px;font-weight:700;color:var(--primary);}
-  .update-date{font-size:13px;color:var(--text-2);}
+  .panel-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .panel-head .version-num{font-size:20px;font-weight:800;letter-spacing:-.01em;}
   .badge-current{
-    font-size:12px;font-weight:600;color:#fff;
-    background:var(--primary);padding:2px 10px;border-radius:10px;
+    font-size:12px;font-weight:700;color:var(--primary-ink);
+    background:var(--primary-soft);border:1px solid var(--primary-border);
+    padding:2px 10px;border-radius:999px;white-space:nowrap;
   }
-  .update-list{list-style:none;display:flex;flex-direction:column;gap:8px;}
-  .update-list li{
-    display:flex;align-items:flex-start;gap:10px;
-    font-size:13.5px;color:var(--text);line-height:1.7;
+  .panel-note{margin-top:6px;font-size:13px;color:var(--muted);}
+  .info-list{margin-top:18px;border-top:1px solid var(--line);}
+  .info-list > div{
+    display:flex;justify-content:space-between;gap:16px;
+    padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;
   }
-  .update-list li .ico-svg{margin-top:3px;color:var(--primary);}
+  .info-list dt{color:var(--muted);}
+  .info-list dd{font-weight:600;text-align:right;}
+  .panel-links{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;font-size:14px;font-weight:600;}
+  .panel-links a{display:inline-flex;align-items:center;gap:4px;color:var(--primary);}
+  .panel-links a:hover{text-decoration:underline;}
+  .panel-links .ico-svg{width:14px;height:14px;}
 
-  /* ---------- 功能网格 ---------- */
-  .feature-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
-  .feature-card{
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    box-shadow:var(--shadow);
-    padding:20px 16px;
-    transition:.2s;cursor:default;
+  /* ---------- 区块 ---------- */
+  .section{padding:0 0 64px;}
+  .section-head{margin-bottom:24px;}
+  .section-head h2{
+    display:flex;align-items:center;gap:12px;
+    font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.3;
   }
-  .feature-card:hover{transform:translateY(-3px);box-shadow:0 6px 18px rgba(10,89,247,.14);}
-  .feature-card .ico{
-    width:40px;height:40px;border-radius:10px;
+  .section-head h2::before{
+    content:"";flex:none;width:4px;height:1.1em;
+    border-radius:999px;background:var(--primary);
+  }
+  .section-head p{margin-top:8px;max-width:64ch;font-size:15px;color:var(--muted);line-height:1.7;}
+
+  .desc-text{max-width:88ch;font-size:16px;line-height:1.85;color:var(--text);}
+
+  /* 版本亮点 */
+  .highlight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+  .highlight-card{
+    display:flex;align-items:flex-start;gap:12px;
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow-card);
+    padding:18px 20px;transition:var(--ease);
+  }
+  .highlight-card:hover{
+    transform:translateY(-2px);box-shadow:var(--shadow-hover);
+    border-color:var(--primary-border);
+  }
+  .highlight-card .check{
+    width:30px;height:30px;border-radius:9px;flex-shrink:0;
     background:var(--primary-soft);color:var(--primary);
-    display:grid;place-items:center;margin-bottom:12px;
+    display:grid;place-items:center;
   }
-  .feature-card h3{font-size:14px;font-weight:600;}
-  .feature-card p{font-size:12px;color:var(--text-2);margin-top:4px;}
+  .highlight-card .check .ico-svg{width:16px;height:16px;stroke-width:2.2;}
+  .highlight-card span{font-size:15px;font-weight:500;line-height:1.6;padding-top:2px;}
 
-  /* ---------- 手册列表 ---------- */
-  .manual-list{
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    box-shadow:var(--shadow);overflow:hidden;
+  /* 功能网格 */
+  .feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;}
+  .feature-card{
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow-card);
+    padding:24px;transition:var(--ease);
   }
-  .manual-item{
-    display:flex;align-items:center;gap:14px;
-    padding:16px 20px;border-bottom:1px solid var(--line);
-    transition:.2s;cursor:pointer;
+  .feature-card:hover{
+    transform:translateY(-2px);box-shadow:var(--shadow-hover);
+    border-color:var(--primary-border);
   }
-  .manual-item:last-child{border-bottom:none;}
-  .manual-item:hover{background:#F7FAFF;}
-  .manual-item .ico{color:var(--primary);display:grid;place-items:center;}
-  .manual-item .title{flex:1;font-size:14px;font-weight:500;}
-  .manual-item .tag{
-    font-size:12px;color:var(--primary);background:var(--primary-soft);
-    padding:3px 10px;border-radius:10px;
+  .feature-card .ico{
+    width:44px;height:44px;border-radius:12px;
+    background:var(--primary-soft);color:var(--primary);
+    display:grid;place-items:center;margin-bottom:14px;
   }
+  .feature-card h3{font-size:16px;font-weight:650;}
+  .feature-card p{margin-top:6px;font-size:14px;color:var(--muted);line-height:1.65;}
 
-  /* ---------- 历史版本页 ---------- */
-  .version-list{display:flex;flex-direction:column;gap:14px;}
+  /* 手册卡片 */
+  .docs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+  .doc-card{
+    position:relative;display:flex;gap:14px;
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow-card);
+    padding:22px;transition:var(--ease);
+  }
+  .doc-card:hover{
+    transform:translateY(-2px);box-shadow:var(--shadow-hover);
+    border-color:var(--primary-border);
+  }
+  .doc-card .ico{
+    width:40px;height:40px;border-radius:10px;flex-shrink:0;
+    background:var(--primary-soft);color:var(--primary);
+    display:grid;place-items:center;
+  }
+  .doc-card h3{
+    display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;
+    font-size:16px;font-weight:650;padding-right:22px;line-height:1.5;
+  }
+  .doc-card .tag{
+    font-size:12px;font-weight:600;color:var(--muted);
+    background:var(--surface-2);border:1px solid var(--line);
+    padding:1px 8px;border-radius:999px;
+  }
+  .doc-card p{margin-top:6px;font-size:14px;color:var(--muted);line-height:1.65;}
+  .doc-arrow{position:absolute;right:18px;top:22px;color:var(--faint);transition:var(--ease);}
+  .doc-card:hover .doc-arrow{color:var(--primary);transform:translate(2px,-2px);}
+
+  /* ---------- 历史版本 ---------- */
+  #page-versions{padding:56px 0 72px;}
+  .version-list{display:flex;flex-direction:column;gap:16px;}
   .version-card{
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    box-shadow:var(--shadow);
-    padding:20px 24px;transition:.2s;
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow-card);
+    padding:24px 28px;transition:var(--ease);
   }
-  .version-card:hover{box-shadow:0 6px 18px rgba(10,89,247,.14);}
+  .version-card:hover{box-shadow:var(--shadow-hover);border-color:var(--primary-border);}
   .version-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
-  .version-num{font-size:16px;font-weight:700;color:var(--primary);}
-  .version-date{font-size:13px;color:var(--text-2);}
-  .version-notes{font-size:13px;color:var(--text);margin-top:10px;line-height:1.7;}
+  .version-num{font-size:18px;font-weight:800;color:var(--primary);letter-spacing:-.01em;}
+  .version-date{font-size:13px;color:var(--muted);}
+  .version-notes{margin-top:10px;font-size:15px;line-height:1.7;}
   .version-detail{
     display:none;margin-top:14px;padding-top:14px;
     border-top:1px dashed var(--line);
-    font-size:13px;color:var(--text-2);line-height:1.8;
+    font-size:14px;color:var(--muted);line-height:1.8;
   }
   .version-detail.open{display:block;}
   .version-detail ul{list-style:none;margin-top:6px;display:flex;flex-direction:column;gap:4px;}
   .link-btn{
-    font-size:13px;color:var(--primary);font-weight:600;
-    background:none;border:none;cursor:pointer;padding:0;margin-top:10px;
+    margin-top:12px;padding:0;background:none;border:none;cursor:pointer;
     display:inline-flex;align-items:center;gap:4px;
+    font-size:14px;font-weight:600;color:var(--primary);
   }
   .link-btn:hover{text-decoration:underline;}
-  .link-btn .ico-svg{transition:.2s;}
+  .link-btn .ico-svg{transition:var(--ease);}
   .link-btn.open .ico-svg{transform:rotate(180deg);}
 
   .pagination{display:flex;justify-content:center;gap:8px;margin-top:28px;}
   .pagination button{
-    width:36px;height:36px;border-radius:10px;border:1px solid var(--line);
-    background:#fff;color:var(--text);font-size:13px;cursor:pointer;transition:.2s;
-    display:grid;place-items:center;
+    width:38px;height:38px;border-radius:10px;border:1px solid var(--line);
+    background:var(--surface);color:var(--text);font-size:14px;cursor:pointer;
+    display:grid;place-items:center;transition:var(--ease);
   }
-  .pagination button:hover{border-color:var(--primary);color:var(--primary);}
+  .pagination button:hover:not(:disabled){border-color:var(--primary);color:var(--primary);}
   .pagination button.active{background:var(--primary);color:#fff;border-color:var(--primary);}
   .pagination button:disabled{opacity:.4;cursor:not-allowed;}
-  .pagination button:disabled:hover{border-color:var(--line);color:var(--text);}
+  .page-note{margin-top:20px;text-align:center;font-size:13px;color:var(--faint);}
+
+  /* ---------- 页脚 ---------- */
+  .site-footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--muted);font-size:14px;}
+  .footer-inner{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;}
+  .footer-brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text);font-size:15px;}
+  .footer-brand .logo{
+    width:28px;height:28px;border-radius:8px;background:var(--primary-soft);
+    color:var(--primary);border:1px solid var(--primary-border);
+    display:grid;place-items:center;font-size:10px;font-weight:800;
+  }
+  .footer-brand small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px;}
+  .site-footer nav{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;}
+  .site-footer nav a{color:var(--muted);font-weight:500;transition:color var(--ease);}
+  .site-footer nav a:hover{color:var(--primary);}
+  .footer-note{margin-top:14px;font-size:13px;color:var(--faint);max-width:88ch;}
 
   /* ---------- 轻提示 ---------- */
   .toast{
     position:fixed;left:50%;bottom:36px;transform:translate(-50%,20px);
-    background:rgba(24,36,49,.92);color:#fff;font-size:13px;
-    padding:10px 18px;border-radius:20px;
+    background:rgba(20,33,58,.92);color:#fff;font-size:13px;
+    padding:10px 18px;border-radius:999px;
     opacity:0;pointer-events:none;transition:.25s;z-index:200;
   }
   .toast.show{opacity:1;transform:translate(-50%,0);}
 
   /* ---------- 响应式 ---------- */
+  @media (max-width:1024px){
+    .highlight-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .docs-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  }
+  @media (max-width:900px){
+    .hero-section{padding:56px 0 56px;}
+    .hero{grid-template-columns:minmax(0,1fr);gap:36px;align-items:start;}
+    .download-panel{max-width:560px;}
+    .section{padding-bottom:52px;}
+    #page-versions{padding:40px 0 56px;}
+  }
   @media (max-width:720px){
-    .navbar nav{gap:18px;}
-    .hero{flex-direction:column;text-align:center;align-items:center;}
-    .btn-row{justify-content:center;}
-    .feature-grid{grid-template-columns:repeat(2,1fr);}
-    .hero .meta{justify-content:center;}
-    .update-list li{text-align:left;}
+    :root{--gutter:16px;}
+    .topbar-inner{min-height:62px;gap:16px;}
+    .topbar nav{gap:18px;font-size:14px;}
+    .brand .brand-name{display:none;}
+    .gh-link{padding:0 10px;}
+    .gh-link span{display:none;}
+    .highlight-grid,.feature-grid,.docs-grid{grid-template-columns:minmax(0,1fr);}
+    .section-head h2{font-size:22px;}
+    .download-panel{padding:22px;}
+    .footer-inner{flex-direction:column;gap:16px;}
+    .page-note{text-align:left;}
   }
 </style>
 </head>
 <body>
 
-<!-- ============ 导航栏 ============ -->
-<header class="navbar">
-  <div class="brand">
-    <div class="logo">OHC</div>
-    OHC-for-camry
+<!-- ============ 顶栏 ============ -->
+<header class="topbar">
+  <div class="shell topbar-inner">
+    <a class="brand" href="#" data-nav="home">
+      <span class="logo">OHC</span>
+      <span class="brand-name">OHC-for-camry</span>
+    </a>
+    <nav>
+      <a href="#" class="active" data-page="home">首页</a>
+      <a href="#" data-page="versions">历史版本</a>
+    </nav>
+    <div class="top-actions">
+      <a class="gh-link" href="https://github.com/qiubyte/OHC-for-camry" target="_blank" rel="noopener" title="GitHub 仓库">
+        <svg class="ico-svg sm" viewBox="0 0 24 24">
+          <path d="M9 19c-4 1.5-4-2.5-5-3m10 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.2-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.3 1.2a11.3 11.3 0 0 0-6 0C6.1 2.8 5.1 3.1 5.1 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 3.8 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
+    </div>
   </div>
-  <nav>
-    <a href="#" class="active" data-page="home">首页</a>
-    <a href="#" data-page="versions">历史版本</a>
-  </nav>
-  <div class="spacer"></div>
 </header>
 
 <!-- ============ 首页 ============ -->
 <main class="page show" id="page-home">
-  <div class="container">
 
-    <section class="hero">
-      <div class="app-icon">
-        <span class="ohc-mark">OHC</span>
-        <span class="ohc-sub">for-camry</span>
-      </div>
-      <div>
+  <section class="hero-section">
+    <div class="shell hero">
+      <div class="hero-copy">
         <h1>OHC-for-camry</h1>
-        <p class="sub">凯美瑞专属开源 HiCar 车机端</p>
-        <div class="meta">
-          <span>当前版本 <b>v0.4.0-a6v035-beta</b></span>
-          <span>大小 <b>—</b></span>
-          <span>更新 <b>2026-12-29</b></span>
-        </div>
+        <p class="tagline">凯美瑞专属开源 HiCar 车机端</p>
+        <p class="desc">
+          面向丰田凯美瑞车机的开源 HiCar 车机端。安装在安卓车机上，通过有线或外置蓝牙无线方式，
+          把华为 / 荣耀手机的 HiCar 画面投到车机屏幕，支持方向盘按键控制与系统软件禁用。
+        </p>
+        <ul class="hero-facts">
+          <li>
+            <svg class="ico-svg" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>
+            开源免费
+          </li>
+          <li>
+            <svg class="ico-svg" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>
+            无需 root
+          </li>
+          <li>
+            <svg class="ico-svg" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>
+            有线 + 无线
+          </li>
+        </ul>
 
-        <!-- 三个按钮同一行（链接均为占位，后续替换 href） -->
+        <!-- 三个按钮同一行 -->
         <div class="hero-actions" id="download-row">
           <div class="btn-row">
             <a class="btn btn-primary" href="https://gitee.com/qiubyte/OHC-for-camry/releases/latest" target="_blank" rel="noopener">
@@ -325,49 +427,72 @@
             </a>
           </div>
         </div>
-
       </div>
-    </section>
 
-    <section class="section">
-      <h2 class="section-title">当前版本更新内容</h2>
-      <div class="update-box">
-        <div class="update-head">
-          <span class="update-ver">v0.4.0-a6v035-beta</span>
-          <span class="update-date">2026-12-29</span>
+      <aside class="download-panel">
+        <div class="panel-head">
           <span class="badge-current">当前版本</span>
+          <span class="version-num">v0.0.36</span>
         </div>
-        <ul class="update-list">
-          <li>
-            <svg class="ico-svg sm" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>
-            支持有线 HiCar 连接
-          </li>
-          <li>
-            <svg class="ico-svg sm" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>
-            支持外置蓝牙无线 HiCar 连接
-          </li>
-          <li>
-            <svg class="ico-svg sm" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>
-            支持方向盘切歌（上一首 / 下一首 / 播放暂停）
-          </li>
-          <li>
-            <svg class="ico-svg sm" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>
-            支持禁用系统软件
-          </li>
-          <li>
-            <svg class="ico-svg sm" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>
-            支持免码回连与自动连接手机
-          </li>
-          <li>
-            <svg class="ico-svg sm" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>
-            支持投屏全屏、日志导出等功能
-          </li>
-        </ul>
+        <p class="panel-note">测试版，可能不稳定，请谨慎使用。</p>
+        <dl class="info-list">
+          <div><dt>更新日期</dt><dd>2026-12-29</dd></div>
+          <div><dt>适配设备</dt><dd>凯美瑞车机（安卓）</dd></div>
+          <div><dt>开源协议</dt><dd>Apache-2.0</dd></div>
+        </dl>
+        <div class="panel-links">
+          <a href="https://gitee.com/qiubyte/OHC-for-camry/releases/latest" target="_blank" rel="noopener">
+            全部版本
+            <svg class="ico-svg" viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>
+          </a>
+          <a href="#" data-page-link="versions">
+            查看更新说明
+            <svg class="ico-svg" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="shell">
+
+    <section class="section">
+      <div class="section-head">
+        <h2>当前版本更新内容</h2>
+        <p>首个公开版本支持的主要能力。</p>
+      </div>
+      <div class="highlight-grid">
+        <div class="highlight-card">
+          <span class="check"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span>
+          <span>支持投屏全屏、日志导出等功能</span>
+        </div>
+        <div class="highlight-card">
+          <span class="check"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span>
+          <span>支持有线 HiCar 连接</span>
+        </div>
+        <div class="highlight-card">
+          <span class="check"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span>
+          <span>支持外置蓝牙无线 HiCar 连接</span>
+        </div>
+        <div class="highlight-card">
+          <span class="check"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span>
+          <span>支持方向盘切歌（上一首 / 下一首 / 播放暂停）</span>
+        </div>
+        <div class="highlight-card">
+          <span class="check"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span>
+          <span>支持禁用系统软件</span>
+        </div>
+        <div class="highlight-card">
+          <span class="check"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span>
+          <span>支持免码回连与自动连接手机</span>
+        </div>
       </div>
     </section>
 
     <section class="section">
-      <h2 class="section-title">软件描述</h2>
+      <div class="section-head">
+        <h2>软件描述</h2>
+      </div>
       <p class="desc-text">
         OHC-for-camry 是面向丰田凯美瑞车机的开源 HiCar 车机端，基于 OpenHC 凯美瑞专线构建。
         安装在安卓车机上，通过有线或外置蓝牙无线方式，把华为 / 荣耀手机的 HiCar 画面投到车机屏幕，
@@ -376,7 +501,10 @@
     </section>
 
     <section class="section" id="features">
-      <h2 class="section-title">功能介绍</h2>
+      <div class="section-head">
+        <h2>功能介绍</h2>
+        <p>围绕凯美瑞车机的连接、操控与系统管理做的适配。</p>
+      </div>
       <div class="feature-grid">
         <div class="feature-card">
           <div class="ico">
@@ -425,20 +553,26 @@
     </section>
 
     <section class="section" id="manual">
-      <h2 class="section-title">使用手册</h2>
-      <div class="manual-list">
+      <div class="section-head">
+        <h2>使用手册</h2>
+        <p>安装、连接与排查文档，内容陆续补充。</p>
+      </div>
+      <div class="docs-grid">
         <!-- TODO: 替换为正式手册链接 -->
-        <a class="manual-item" href="#" data-pending>
+        <a class="doc-card" href="#" data-pending>
           <span class="ico">
             <svg class="ico-svg" viewBox="0 0 24 24">
               <path d="M4 5a2 2 0 0 1 2-2h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5z"/>
               <path d="M8 7h6M8 11h6M8 15h4"/>
             </svg>
           </span>
-          <span class="title">OHC-for-camry 用户手册（PDF）</span>
-          <span class="tag">待补充</span>
+          <span>
+            <h3>OHC-for-camry 用户手册 <span class="tag">待补充</span></h3>
+            <p>完整功能说明与设置项介绍。</p>
+          </span>
+          <svg class="ico-svg sm doc-arrow" viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>
         </a>
-        <a class="manual-item" href="#" data-pending>
+        <a class="doc-card" href="#" data-pending>
           <span class="ico">
             <svg class="ico-svg" viewBox="0 0 24 24">
               <path d="M9 7a3 3 0 1 1 6 0v1"/>
@@ -446,18 +580,24 @@
               <path d="M10 13v3M14 13v3"/>
             </svg>
           </span>
-          <span class="title">快速上手：有线与无线连接指南</span>
-          <span class="tag">待补充</span>
+          <span>
+            <h3>快速上手 <span class="tag">待补充</span></h3>
+            <p>有线与无线连接指南，从安装到首次连接。</p>
+          </span>
+          <svg class="ico-svg sm doc-arrow" viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>
         </a>
-        <a class="manual-item" href="#" data-pending>
+        <a class="doc-card" href="#" data-pending>
           <span class="ico">
             <svg class="ico-svg" viewBox="0 0 24 24">
               <rect x="4" y="4" width="16" height="16" rx="2"/>
               <path d="M8 9h8M8 13h8M8 17h5"/>
             </svg>
           </span>
-          <span class="title">常见问题与兼容性说明</span>
-          <span class="tag">待补充</span>
+          <span>
+            <h3>常见问题与兼容性 <span class="tag">待补充</span></h3>
+            <p>连接失败、权限申请与兼容性排查。</p>
+          </span>
+          <svg class="ico-svg sm doc-arrow" viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>
         </a>
       </div>
     </section>
@@ -467,14 +607,17 @@
 
 <!-- ============ 历史版本页 ============ -->
 <main class="page" id="page-versions">
-  <div class="container">
-    <h2 class="section-title">OHC-for-camry 历史版本</h2>
+  <div class="shell">
+    <div class="section-head">
+      <h2>OHC-for-camry 历史版本</h2>
+      <p>版本信息与更新说明，更多版本陆续补充。</p>
+    </div>
 
     <div class="version-list">
 
       <div class="version-card">
         <div class="version-head">
-          <span class="version-num">v0.4.0-a6v035-beta</span>
+          <span class="version-num">v0.0.36</span>
           <span class="version-date">2026-12-29</span>
           <span class="badge-current">当前版本</span>
         </div>
@@ -484,15 +627,15 @@
           <svg class="ico-svg sm" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
         </button>
         <div class="version-detail">
-          版本号：0.4.0-a6v035-beta<br>
+          版本号：0.0.36<br>
           更新内容：
           <ul>
+            <li>· 支持投屏全屏、日志导出等功能</li>
             <li>· 支持有线 HiCar 连接</li>
             <li>· 支持外置蓝牙无线 HiCar 连接</li>
             <li>· 支持方向盘切歌（上一首 / 下一首 / 播放暂停）</li>
             <li>· 支持禁用系统软件</li>
             <li>· 支持免码回连与自动连接手机</li>
-            <li>· 支持投屏全屏、日志导出等功能</li>
           </ul>
         </div>
       </div>
@@ -509,27 +652,60 @@
       </button>
     </div>
 
-    <p style="font-size:12px;color:var(--text-2);margin-top:20px;text-align:center;">
-      历史版本仅展示版本信息与更新说明，不提供安装包下载入口。
-    </p>
+    <p class="page-note">历史版本仅展示版本信息与更新说明，不提供安装包下载入口。</p>
   </div>
 </main>
+
+<!-- ============ 页脚 ============ -->
+<footer class="site-footer">
+  <div class="shell">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="logo">OHC</span>
+        <span>
+          OHC-for-camry
+          <small>凯美瑞专属开源 HiCar 车机端</small>
+        </span>
+      </div>
+      <nav>
+        <a href="https://github.com/qiubyte/OHC-for-camry" target="_blank" rel="noopener">GitHub 仓库</a>
+        <a href="https://gitee.com/qiubyte/OHC-for-camry/releases/latest" target="_blank" rel="noopener">最新版本</a>
+      </nav>
+    </div>
+    <p class="footer-note">基于 OpenHC 凯美瑞专线构建的开源项目，按 Apache-2.0 协议分发。</p>
+  </div>
+</footer>
 
 <div class="toast" id="toast"></div>
 
 <script>
-  const navLinks = document.querySelectorAll('.navbar nav a');
+  const navLinks = document.querySelectorAll('.topbar nav a');
   const pages = document.querySelectorAll('.page');
+
+  function switchPage(target){
+    navLinks.forEach(l => l.classList.toggle('active', l.dataset.page === target));
+    pages.forEach(p => p.classList.toggle('show', p.id === 'page-' + target));
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
 
   navLinks.forEach(link => {
     link.addEventListener('click', e => {
       e.preventDefault();
-      const target = link.dataset.page;
-      navLinks.forEach(l => l.classList.remove('active'));
-      link.classList.add('active');
-      pages.forEach(p => p.classList.remove('show'));
-      document.getElementById('page-' + target).classList.add('show');
-      window.scrollTo({top:0, behavior:'smooth'});
+      switchPage(link.dataset.page);
+    });
+  });
+
+  // 品牌 logo 回首页
+  document.querySelector('.topbar .brand').addEventListener('click', e => {
+    e.preventDefault();
+    switchPage('home');
+  });
+
+  // 面板内的页内跳转
+  document.querySelectorAll('[data-page-link]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      switchPage(el.dataset.pageLink);
     });
   });
 
